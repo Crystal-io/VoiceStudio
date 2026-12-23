@@ -5,13 +5,18 @@ import { useDirectory, type Directory } from '@/lib/directory'
 import type { Attendance, RoomBooking, Session } from '@/lib/types'
 import {
   addDays,
+  endOfMonth,
+  addMonths,
   formatDayLong,
   formatDayShort,
+  formatMonth,
   formatWeekRange,
   fromISO,
   isISODate,
   startOfWeek,
+  startOfMonth,
   todayISO,
+  weekdayOf,
   weekDays,
   WEEKDAYS_SHORT,
 } from '@/lib/dates'
@@ -24,6 +29,7 @@ import { LessonCard } from '@/components/schedule/LessonCard'
 import { NewLessonModal } from '@/components/schedule/NewLessonModal'
 import { LessonDialogs } from '@/components/schedule/LessonDialogs'
 import { RoomGrid } from '@/components/schedule/RoomGrid'
+import { MonthGrid } from '@/components/schedule/MonthGrid'
 import { BookingModal, BookingSheet } from '@/components/schedule/BookingDialogs'
 import { QuickBook } from '@/components/schedule/QuickBook'
 
@@ -31,7 +37,7 @@ import { QuickBook } from '@/components/schedule/QuickBook'
  * rooms — сетка «кабинет × время» за день.
  * Видна всем: директору — все занятия, педагогу — свои, чужие как «занято».
  */
-type View = 'day' | 'week' | 'rooms'
+type View = 'day' | 'week' | 'rooms' | 'month'
 
 /** Нажали на свободное место в сетке — что ставим. */
 type Slot = { roomId: string | null; start: string }
@@ -45,7 +51,14 @@ export function SchedulePage() {
   const today = todayISO()
   const date = isISODate(params.get('date')) ? params.get('date')! : today
   const viewParam = params.get('view')
-  const view: View = viewParam === 'week' ? 'week' : viewParam === 'rooms' ? 'rooms' : 'day'
+  const view: View =
+    viewParam === 'week'
+      ? 'week'
+      : viewParam === 'rooms'
+        ? 'rooms'
+        : viewParam === 'month'
+          ? 'month'
+          : 'day'
   // педагог видит только свои занятия; директор — всех или выбранного
   const teacherFilter = isDirector ? (params.get('teacher') ?? 'all') : (profile?.id ?? '')
   // сетке кабинетов нужны занятия всех педагогов
@@ -54,6 +67,16 @@ export function SchedulePage() {
   const weekStart = startOfWeek(date)
   const weekEnd = addDays(weekStart, 6)
   const days = weekDays(weekStart)
+
+  // «Месяц»: сетка начинается с понедельника недели, в которую попало первое
+  // число, и занимает столько недель, сколько нужно этому месяцу (5 или 6)
+  const monthStart = startOfMonth(date)
+  const gridStart = startOfWeek(monthStart)
+  const monthWeeks = Math.ceil((weekdayOf(monthStart) + Number(endOfMonth(date).slice(8))) / 7)
+  const monthDays = Array.from({ length: monthWeeks * 7 }, (_, i) => addDays(gridStart, i))
+  // что грузим: месяц целиком или одну неделю
+  const from = view === 'month' ? gridStart : weekStart
+  const to = view === 'month' ? monthDays[monthDays.length - 1] : weekEnd
 
   const [sessions, setSessions] = useState<Session[] | null>(null)
   const [attendance, setAttendance] = useState<Map<string, Attendance[]>>(new Map())
@@ -75,10 +98,10 @@ export function SchedulePage() {
   useEffect(() => {
     let alive = true
     void (async () => {
-      const ensureError = await ensureSessions(weekEnd)
+      const ensureError = await ensureSessions(to)
       const [res, book] = await Promise.all([
-        loadSessions(weekStart, weekEnd, loadTeacher),
-        loadBookings(weekStart, weekEnd),
+        loadSessions(from, to, loadTeacher),
+        loadBookings(from, to),
       ])
       const att = await loadAttendance(res.sessions.map((s) => s.id), { money: true })
       if (!alive) return
@@ -90,7 +113,7 @@ export function SchedulePage() {
     return () => {
       alive = false
     }
-  }, [weekStart, weekEnd, loadTeacher, version])
+  }, [from, to, loadTeacher, version])
 
   function update(next: { date?: string; view?: View; teacher?: string }) {
     const p = new URLSearchParams(params)
@@ -157,12 +180,19 @@ export function SchedulePage() {
 
       <Card className="p-3">
         <div className="flex items-center justify-between gap-2">
-          <NavButton label="Предыдущая неделя" onClick={() => update({ date: addDays(date, -7) })}>
+          <NavButton
+            label={view === 'month' ? 'Предыдущий месяц' : 'Предыдущая неделя'}
+            onClick={() => update({ date: view === 'month' ? addMonths(date, -1) : addDays(date, -7) })}
+          >
             <ChevronLeftIcon className="size-5" />
           </NavButton>
           <div className="flex items-center gap-2">
-            <span className="text-sm font-semibold">{formatWeekRange(weekStart)}</span>
-            {(date < startOfWeek(today) || date > addDays(startOfWeek(today), 6)) && (
+            <span className="text-sm font-semibold">
+              {view === 'month' ? formatMonth(date) : formatWeekRange(weekStart)}
+            </span>
+            {(view === 'month'
+              ? date.slice(0, 7) !== today.slice(0, 7)
+              : date < startOfWeek(today) || date > addDays(startOfWeek(today), 6)) && (
               <button
                 type="button"
                 onClick={() => update({ date: today })}
@@ -172,11 +202,15 @@ export function SchedulePage() {
               </button>
             )}
           </div>
-          <NavButton label="Следующая неделя" onClick={() => update({ date: addDays(date, 7) })}>
+          <NavButton
+            label={view === 'month' ? 'Следующий месяц' : 'Следующая неделя'}
+            onClick={() => update({ date: view === 'month' ? addMonths(date, 1) : addDays(date, 7) })}
+          >
             <ChevronRightIcon className="size-5" />
           </NavButton>
         </div>
 
+        {view !== 'month' && (
         <div className="mt-2 grid grid-cols-7 gap-1">
           {days.map((d, i) => {
             const count = (byDay.get(d) ?? []).filter((s) => s.status !== 'cancelled').length
@@ -219,6 +253,7 @@ export function SchedulePage() {
             )
           })}
         </div>
+        )}
       </Card>
 
       <Segmented<View>
@@ -227,6 +262,7 @@ export function SchedulePage() {
         options={[
           { value: 'day', label: 'День' },
           { value: 'week', label: 'Неделя' },
+          { value: 'month', label: 'Месяц' },
           { value: 'rooms', label: 'Кабинеты' },
         ]}
       />
@@ -252,6 +288,22 @@ export function SchedulePage() {
         <div className="flex justify-center py-16">
           <Spinner />
         </div>
+      ) : view === 'month' ? (
+        <section className="space-y-2">
+          <MonthGrid
+            month={monthStart}
+            days={monthDays}
+            byDay={byDay}
+            dir={dir}
+            today={today}
+            selected={date}
+            onPick={(d) => update({ date: d, view: 'day' })}
+          />
+          <p className="px-1 text-xs text-slate-500 dark:text-slate-400">
+            Число под датой — сколько в этот день занятий. Нажмите день, чтобы открыть его
+            списком.
+          </p>
+        </section>
       ) : view === 'rooms' && profile ? (
         <div className="space-y-4">
           {/* таблица «Загрузка кабинетов» (RoomHeatmap, расчёт roomLoad) убрана
