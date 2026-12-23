@@ -4,6 +4,7 @@ import { useProfile } from '@/lib/profile'
 import { BuildingIcon, CalendarIcon, HomeIcon, MusicIcon, WalletIcon } from '@/components/icons'
 import { Suspense, type ComponentType, type SVGProps } from 'react'
 import { Spinner } from '@/components/ui'
+import { MicMark } from '@/components/logo'
 
 type NavItem = {
   to: string
@@ -41,11 +42,13 @@ export function AppShell() {
     <div className="mx-auto flex min-h-full max-w-md flex-col">
       <header className="flex items-center justify-between gap-3 px-5 pb-3 pt-6">
         <div className="flex items-center gap-3">
-          <div className="flex size-10 items-center justify-center rounded-2xl bg-brand-600 text-lg font-bold text-white shadow-lg shadow-brand-600/30">
-            V
+          <div className="flex size-10 items-center justify-center rounded-2xl bg-ink shadow-lg shadow-ink/20 dark:bg-slate-900 dark:ring-1 dark:ring-slate-800">
+            <MicMark className="size-6 text-gold" />
           </div>
           <div className="min-w-0">
-            <h1 className="text-lg font-semibold leading-tight">VoiceStage</h1>
+            <h1 className="text-lg font-semibold leading-tight tracking-tight">
+              Voice<span className="font-light">Stage</span>
+            </h1>
             <p className="truncate text-xs text-slate-500 dark:text-slate-400">
               {profile?.full_name ?? user?.email} · {roleLabel}
             </p>

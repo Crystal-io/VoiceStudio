@@ -1,21 +1,77 @@
 @import 'tailwindcss';
 
-/* Design tokens — брендовый акцент indigo, нейтральная база. */
-@theme {
-  --color-brand-50: #eef2ff;
-  --color-brand-100: #e0e7ff;
-  --color-brand-200: #c7d2fe;
-  --color-brand-300: #a5b4fc;
-  --color-brand-400: #818cf8;
-  --color-brand-500: #6366f1;
-  --color-brand-600: #4f46e5;
-  --color-brand-700: #4338ca;
-  --color-brand-800: #3730a3;
-  --color-brand-900: #312e81;
-  --color-brand-950: #1e1b4b;
+/* --------------------------------------------------------------------------
+   Шрифты студии. Montserrat — геометрический гротеск, тот же характер, что и
+   надпись «Voice» в логотипе. Лежит локально: приложение ставится как PWA и
+   должно открываться без сети. Подключены только две подгруппы — кириллица и
+   латиница; флаги стран по-прежнему берём из Twemoji (Windows их не рисует).
+   -------------------------------------------------------------------------- */
+@font-face {
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('/fonts/Montserrat-cyrillic.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('/fonts/Montserrat-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Twemoji Country Flags';
+  font-display: swap;
+  src: url('/fonts/TwemojiCountryFlags.woff2') format('woff2');
+  unicode-range: U+1F1E6-1F1FF;
+}
 
-  /* «Twemoji Country Flags» — только флаги, и только там, где их нет (Windows) */
-  --font-sans: 'Twemoji Country Flags', system-ui, 'Segoe UI', Roboto, sans-serif;
+/* --------------------------------------------------------------------------
+   Айдентика VoiceStage: тушь по кремовой бумаге, золото как акцент, вино —
+   праздничный цвет студии (из новогоднего аватара). Акцентная шкала brand-*
+   золотая: светлые ступени идут на плашки, тёмные (600+) — на кнопки и текст,
+   на них белый читается.
+   -------------------------------------------------------------------------- */
+@theme {
+  --color-brand-50: #fbf7ee;
+  --color-brand-100: #f5ecd8;
+  --color-brand-200: #ead7ad;
+  --color-brand-300: #dcbd7e;
+  --color-brand-400: #cba255;
+  --color-brand-500: #b4853a;
+  --color-brand-600: #8f6820;
+  --color-brand-700: #71521b;
+  --color-brand-800: #574018;
+  --color-brand-900: #3f2f13;
+  --color-brand-950: #241b0b;
+
+  /* Нейтраль перекрашена в тёплую: слой slate-* во всём приложении остаётся,
+     но из синеватого становится «бумажным». */
+  --color-slate-50: #faf8f4;
+  --color-slate-100: #f3efe8;
+  --color-slate-200: #e7e1d6;
+  --color-slate-300: #d4cbbd;
+  --color-slate-400: #a79d8e;
+  --color-slate-500: #837a6c;
+  --color-slate-600: #696155;
+  --color-slate-700: #534c42;
+  --color-slate-800: #37322b;
+  --color-slate-900: #221f1a;
+  --color-slate-950: #14120f;
+
+  /* Цвета бренда под собственными именами — для логотипа и акцентов. */
+  --color-ink: #14120f;
+  --color-cream: #f6f2ea;
+  --color-gold: #c9a65f;
+  --color-wine: #7a1f28;
+
+  --font-sans: 'Montserrat', 'Twemoji Country Flags', system-ui, 'Segoe UI',
+    Roboto, sans-serif;
 }
 
 /* Системные контролы (выбор даты и т.п.) — в тон светлой/тёмной теме. */
@@ -31,15 +87,15 @@ body,
 
 body {
   margin: 0;
-  background: #f8fafc;
-  color: #0f172a;
+  background: #f6f2ea;
+  color: #14120f;
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
 
 @media (prefers-color-scheme: dark) {
   body {
-    background: #0b0f1a;
-    color: #e2e8f0;
+    background: #14120f;
+    color: #e7e1d6;
   }
 }

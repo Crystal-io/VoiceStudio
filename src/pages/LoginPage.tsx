@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { clearRedirectError, peekRedirectError, supabase } from '@/lib/supabase'
+import { Wordmark } from '@/components/logo'
 
 type Step = 'email' | 'code'
 
@@ -71,11 +72,8 @@ export function LoginPage() {
   return (
     <div className="mx-auto flex min-h-full max-w-md flex-col justify-center px-6 py-10">
       <header className="mb-8 flex flex-col items-center text-center">
-        <div className="mb-4 flex size-14 items-center justify-center rounded-2xl bg-brand-600 text-2xl font-bold text-white shadow-lg shadow-brand-600/30">
-          V
-        </div>
-        <h1 className="text-2xl font-semibold">VoiceStage</h1>
-        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+        <Wordmark className="h-28 w-auto text-ink dark:text-gold" />
+        <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
           Вход для педагогов студии
         </p>
       </header>
