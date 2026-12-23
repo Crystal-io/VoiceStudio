@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { supabase } from '@/lib/supabase'
 import type { Directory } from '@/lib/directory'
 import type { Profile, Student } from '@/lib/types'
@@ -18,8 +19,10 @@ import { Badge, Button, ErrorNote, Field, Modal, Segmented, SelectField, TextAre
 import { StudentAvatar } from '@/components/students/StudentAvatar'
 import { initialPhone, PhoneField, phoneProblem } from '@/components/students/PhoneField'
 import { StudentAccount } from '@/components/cash/StudentAccount'
+import { QuickBook } from '@/components/schedule/QuickBook'
 import {
   ArchiveIcon,
+  BoltIcon,
   CameraIcon,
   ChatIcon,
   CheckIcon,
@@ -57,6 +60,27 @@ export function StudentCardModal({
 }) {
   const [editing, setEditing] = useState(!student)
   const [tab, setTab] = useState<CardTab>(initialTab)
+  // быстрая запись открывается вместо карточки: два окна друг на друге
+  // перехватывали бы Escape и мешали читать
+  const [quick, setQuick] = useState(false)
+  const navigate = useNavigate()
+
+  if (quick && student) {
+    return (
+      <QuickBook
+        dir={dir}
+        me={me}
+        student={student}
+        onClose={() => setQuick(false)}
+        onDone={(date) => {
+          // показываем результат там, где его видно — в расписании на этот день
+          onClose()
+          navigate(`/schedule?date=${date}`)
+        }}
+      />
+    )
+  }
+
   return (
     <Modal
       title={!student ? 'Новый ученик' : editing ? 'Изменить карточку' : student.full_name}
@@ -81,6 +105,7 @@ export function StudentCardModal({
               me={me}
               onEdit={() => setEditing(true)}
               onChanged={onChanged}
+              onQuickBook={() => setQuick(true)}
             />
           ) : (
             <StudentAccount student={student} dir={dir} me={me} onChanged={onMoneyChanged} />
@@ -101,12 +126,14 @@ function StudentView({
   me,
   onEdit,
   onChanged,
+  onQuickBook,
 }: {
   student: Student
   dir: Directory
   me: Profile
   onEdit: () => void
   onChanged: () => void
+  onQuickBook: () => void
 }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -137,6 +164,13 @@ function StudentView({
         <div className="rounded-xl bg-slate-100 px-4 py-3 text-sm text-slate-600 dark:bg-slate-800 dark:text-slate-300">
           Ученик в архиве — его не предлагают при записи на занятия.
         </div>
+      )}
+
+      {student.is_active && (
+        <Button type="button" onClick={onQuickBook} className="w-full">
+          <BoltIcon className="size-5" />
+          Быстрая запись
+        </Button>
       )}
 
       <div className="flex items-center gap-4">

@@ -19,12 +19,13 @@ import { ensureSessions, loadSessions } from '@/lib/schedule'
 import { loadAttendance } from '@/lib/attendance'
 import { loadBookings } from '@/lib/bookings'
 import { Button, Card, EmptyState, ErrorNote, Modal, Segmented, SelectField, Spinner } from '@/components/ui'
-import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon, DoorIcon, PlusIcon } from '@/components/icons'
+import { BoltIcon, CalendarIcon, ChevronLeftIcon, ChevronRightIcon, DoorIcon, PlusIcon } from '@/components/icons'
 import { LessonCard } from '@/components/schedule/LessonCard'
 import { NewLessonModal } from '@/components/schedule/NewLessonModal'
 import { LessonDialogs } from '@/components/schedule/LessonDialogs'
 import { RoomGrid } from '@/components/schedule/RoomGrid'
 import { BookingModal, BookingSheet } from '@/components/schedule/BookingDialogs'
+import { QuickBook } from '@/components/schedule/QuickBook'
 
 /**
  * rooms — сетка «кабинет × время» за день.
@@ -68,6 +69,8 @@ export function SchedulePage() {
   const [choosing, setChoosing] = useState<Slot | null>(null)
   const [booking, setBooking] = useState<Partial<Slot> | null>(null)
   const [selectedBooking, setSelectedBooking] = useState<RoomBooking | null>(null)
+  /** быстрая запись из нажатой клетки: время и кабинет уже известны */
+  const [quick, setQuick] = useState<Slot | null>(null)
 
   useEffect(() => {
     let alive = true
@@ -351,6 +354,10 @@ export function SchedulePage() {
           slot={choosing}
           date={date}
           dir={dir}
+          onQuick={() => {
+            setQuick(choosing)
+            setChoosing(null)
+          }}
           onLesson={() => {
             setCreating(choosing)
             setChoosing(null)
@@ -360,6 +367,20 @@ export function SchedulePage() {
             setChoosing(null)
           }}
           onClose={() => setChoosing(null)}
+        />
+      )}
+
+      {quick && dir && profile && (
+        <QuickBook
+          dir={dir}
+          me={profile}
+          slot={{ date, start: quick.start }}
+          roomId={quick.roomId}
+          onClose={() => setQuick(null)}
+          onDone={(d) => {
+            setQuick(null)
+            changed(d)
+          }}
         />
       )}
 
@@ -406,6 +427,7 @@ function SlotChoice({
   slot,
   date,
   dir,
+  onQuick,
   onLesson,
   onBooking,
   onClose,
@@ -413,6 +435,7 @@ function SlotChoice({
   slot: Slot
   date: string
   dir: Directory
+  onQuick: () => void
   onLesson: () => void
   onBooking: () => void
   onClose: () => void
@@ -424,9 +447,13 @@ function SlotChoice({
         <p className="text-sm text-slate-500 dark:text-slate-400">
           {room} · {formatDayShort(date)}, {slot.start}
         </p>
-        <Button type="button" onClick={onLesson} className="w-full">
+        <Button type="button" onClick={onQuick} className="w-full">
+          <BoltIcon className="size-5" />
+          Записать ученика
+        </Button>
+        <Button type="button" variant="ghost" onClick={onLesson} className="w-full">
           <CalendarIcon className="size-5" />
-          Занятие
+          Занятие с разбором (группа, повтор…)
         </Button>
         {slot.roomId && (
           <Button type="button" variant="ghost" onClick={onBooking} className="w-full">

@@ -120,6 +120,12 @@ create table if not exists public.rooms (
 );
 create index if not exists rooms_studio_idx on public.rooms(studio_id);
 
+-- M10.5: кабинет, который подставляется при быстрой записи, — свой у каждого
+-- педагога. Объявлен здесь, а не в profiles: ссылается на rooms, а та таблица
+-- создаётся ниже. Кабинет удалили — поле обнулится, занятия не затронуты.
+alter table public.profiles
+  add column if not exists default_room_id uuid references public.rooms(id) on delete set null;
+
 -- Ученики (дети) — карточка: имя и фамилия, дата рождения, основной педагог,
 -- родитель и его телефон (WhatsApp), фото, когда пришёл в студию.
 -- full_name вычисляется из имени и фамилии — по нему ищут и сортируют.

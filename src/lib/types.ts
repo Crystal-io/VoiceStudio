@@ -10,6 +10,8 @@ export type Profile = {
   color: string | null
   is_active: boolean
   created_at: string
+  /** кабинет, который подставляется при быстрой записи (M10.5) */
+  default_room_id: string | null
 }
 
 export type Invitation = {

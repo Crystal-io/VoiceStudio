@@ -31,7 +31,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
       setLoading(false)
       return
     }
-    const columns = 'id, studio_id, full_name, role, color, is_active, created_at'
+    const columns = 'id, studio_id, full_name, role, color, is_active, created_at, default_room_id'
     if (silent) {
       const { data, error } = await supabase
         .from('profiles')

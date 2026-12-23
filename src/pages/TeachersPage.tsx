@@ -47,7 +47,7 @@ export function TeachersPage() {
     const [profilesRes, invitesRes] = await Promise.all([
       supabase
         .from('profiles')
-        .select('id, studio_id, full_name, role, color, is_active, created_at')
+        .select('id, studio_id, full_name, role, color, is_active, created_at, default_room_id')
         .order('full_name'),
       supabase
         .from('invitations')

@@ -296,3 +296,12 @@ export function MobileIcon(props: IconProps) {
     </svg>
   )
 }
+
+/** Молния — быстрая запись. */
+export function BoltIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M13 3 5.5 13.5h5L11 21l7.5-10.5h-5z" />
+    </svg>
+  )
+}

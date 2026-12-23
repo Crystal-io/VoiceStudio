@@ -60,7 +60,7 @@ export async function loadDirectory(): Promise<{ dir: Directory; error: string |
     supabase.from('holidays').select('id, studio_id, date, name'),
     supabase
       .from('profiles')
-      .select('id, studio_id, full_name, role, color, is_active, created_at')
+      .select('id, studio_id, full_name, role, color, is_active, created_at, default_room_id')
       .order('full_name'),
     supabase.from('rooms').select('id, studio_id, name, is_active, created_at').order('name'),
     supabase.from('students').select(studentColumns).order('full_name'),
