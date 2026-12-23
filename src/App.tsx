@@ -39,6 +39,7 @@ const StudioPage = lazyPage(() => import('@/pages/StudioPage'), (m) => m.StudioP
 const HoursPage = lazyPage(() => import('@/pages/HoursPage'), (m) => m.HoursPage)
 const CashPage = lazyPage(() => import('@/pages/CashPage'), (m) => m.CashPage)
 const BoardPage = lazyPage(() => import('@/pages/BoardPage'), (m) => m.BoardPage)
+const InstallPage = lazyPage(() => import('@/pages/InstallPage'), (m) => m.InstallPage)
 
 function Splash() {
   return (
@@ -160,6 +161,7 @@ function AppRoutes() {
             }
           />
           <Route path="cash" element={<CashPage />} />
+          <Route path="install" element={<InstallPage />} />
           <Route
             path="studio/hours"
             element={

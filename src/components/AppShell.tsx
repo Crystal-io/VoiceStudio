@@ -5,6 +5,7 @@ import { BuildingIcon, CalendarIcon, HomeIcon, MusicIcon, WalletIcon } from '@/c
 import { Suspense, type ComponentType, type SVGProps } from 'react'
 import { Spinner } from '@/components/ui'
 import { MicMark } from '@/components/logo'
+import { InstallHint } from '@/components/InstallHint'
 
 type NavItem = {
   to: string
@@ -40,7 +41,7 @@ export function AppShell() {
 
   return (
     <div className="mx-auto flex min-h-full max-w-md flex-col">
-      <header className="flex items-center justify-between gap-3 px-5 pb-3 pt-6">
+      <header className="flex items-center justify-between gap-3 px-5 pb-3 pt-[max(1.5rem,env(safe-area-inset-top))]">
         <div className="flex items-center gap-3">
           <div className="flex size-10 items-center justify-center rounded-2xl bg-ink shadow-lg shadow-ink/20 dark:bg-slate-900 dark:ring-1 dark:ring-slate-800">
             <MicMark className="size-6 text-gold" />
@@ -63,7 +64,7 @@ export function AppShell() {
         </button>
       </header>
 
-      <main className="flex-1 px-5 pb-28 pt-2">
+      <main className="flex-1 px-5 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-2">
         <Suspense
           fallback={
             <div className="flex justify-center py-16">
@@ -75,9 +76,11 @@ export function AppShell() {
         </Suspense>
       </main>
 
+      <InstallHint />
+
       {nav.length > 1 && (
         <nav className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-md border-t border-slate-200 bg-white/90 backdrop-blur dark:border-slate-800 dark:bg-slate-900/90">
-          <div className="flex">
+          <div className="flex pb-[env(safe-area-inset-bottom)]">
             {nav.map(({ to, label, icon: Icon }) => (
               <NavLink
                 key={to}

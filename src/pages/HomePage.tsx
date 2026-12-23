@@ -9,6 +9,7 @@ import { came, loadAttendance } from '@/lib/attendance'
 import { loadBalances } from '@/lib/money'
 import { money } from '@/lib/tariffs'
 import { formatDuration, percent, plural } from '@/lib/format'
+import { useInstallState } from '@/lib/install'
 import { Card, Spinner } from '@/components/ui'
 import {
   CalendarIcon,
@@ -16,6 +17,7 @@ import {
   CheckIcon,
   ChevronRightIcon,
   DoorIcon,
+  MobileIcon,
   MonitorIcon,
   MusicIcon,
   UsersIcon,
@@ -118,6 +120,8 @@ function DirectorHome() {
 
       <RoomsLinks director />
 
+      <InstallLink />
+
       <TodayLessons />
     </div>
   )
@@ -149,6 +153,28 @@ function RoomsLinks({ director = false }: { director?: boolean }) {
             value="часы работы студии, праздники в календаре"
           />
         )}
+      </Card>
+    </section>
+  )
+}
+
+/**
+ * «Установить на телефон» — только пока приложение не стоит на экране «Домой».
+ * В отличие от всплывающей подсказки этот вход не прячется: подсказку могли
+ * закрыть кнопкой «Позже», а поставить приложение потом всё равно захочется.
+ */
+function InstallLink() {
+  const { installed } = useInstallState()
+  if (installed) return null
+  return (
+    <section className="space-y-2">
+      <Card className="divide-y divide-slate-100 dark:divide-slate-800">
+        <ReportRow
+          to="/install"
+          icon={<MobileIcon className="size-5" />}
+          title="Установить на телефон"
+          value="иконка на экране «Домой», запуск без браузера"
+        />
       </Card>
     </section>
   )
@@ -323,6 +349,7 @@ function TeacherHome({ name, teacherId }: { name?: string; teacherId?: string })
       </div>
       {teacherId && <TodayLessons teacherId={teacherId} />}
       <RoomsLinks />
+      <InstallLink />
     </div>
   )
 }

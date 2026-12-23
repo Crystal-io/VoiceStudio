@@ -275,3 +275,24 @@ export function MonitorIcon(props: IconProps) {
     </svg>
   )
 }
+
+/** Кнопка «Поделиться» в Safari — квадрат со стрелкой вверх. */
+export function ShareIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M12 3v12" />
+      <path d="M8.5 6.5 12 3l3.5 3.5" />
+      <path d="M7 11H5.5A1.5 1.5 0 0 0 4 12.5v7A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5v-7A1.5 1.5 0 0 0 18.5 11H17" />
+    </svg>
+  )
+}
+
+/** Телефон (устройство), не трубка: для подсказок про установку. */
+export function MobileIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <rect x="6" y="2.5" width="12" height="19" rx="2.5" />
+      <path d="M10.5 18.5h3" />
+    </svg>
+  )
+}

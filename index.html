@@ -5,7 +5,14 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#14120f" />
+    <!-- Иконка на экране «Домой» у iPhone: манифест для этого iOS не читает,
+         нужен именно apple-touch-icon — иначе туда попадёт скриншот страницы. -->
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
+    <!-- подпись под иконкой (иначе iOS возьмёт <title> целиком) -->
+    <meta name="apple-mobile-web-app-title" content="VoiceStage" />
+    <!-- строка статуса в тон шапке: содержимое уходит под неё, отступ даёт safe-area -->
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <title>VoiceStage Studio</title>
   </head>
